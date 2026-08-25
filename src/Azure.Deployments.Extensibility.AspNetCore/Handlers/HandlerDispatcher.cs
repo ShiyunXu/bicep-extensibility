@@ -13,6 +13,8 @@ using static Microsoft.AspNetCore.Http.TypedResults;
 
 namespace Azure.Deployments.Extensibility.AspNetCore.Handlers;
 
+// Compatibility dispatcher retained for the legacy ExtensionApplication wrapper.
+// Delete in the follow-up legacy-removal PR after consumers move to Hosting.Managed or Hosting.FirstParty.
 internal static class HandlerDispatcher
 {
     public static async Task<IResult> DispatchResourcePreviewHandlerAsync(

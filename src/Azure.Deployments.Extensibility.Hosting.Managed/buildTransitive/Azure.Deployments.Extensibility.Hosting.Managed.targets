@@ -1,0 +1,15 @@
+<Project>
+  <ItemGroup Condition="'$(BicepExtensionName)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BicepExtensionName</_Parameter1>
+      <_Parameter2>$(BicepExtensionName)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(BicepExtensionVersion)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BicepExtensionVersion</_Parameter1>
+      <_Parameter2>$(BicepExtensionVersion)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

@@ -1,34 +1,48 @@
 # Azure.Deployments.Extensibility.AspNetCore
 
-ASP.NET Core hosting framework for building [Bicep extensions](https://github.com/Azure/bicep-extensibility). Provides a fluent API for handler registration, middleware pipeline, request routing, and behavior (decorator) chains on top of the [Core SDK](https://github.com/Azure/bicep-extensibility/tree/main/src/Azure.Deployments.Extensibility.Core).
+Base ASP.NET Core hosting framework for [Bicep extensions](https://github.com/Azure/bicep-extensibility). This package provides shared middleware, endpoint routing, handler registration primitives, typed handler base classes, and behavior pipeline support on top of the [Core SDK](https://github.com/Azure/bicep-extensibility/tree/main/src/Azure.Deployments.Extensibility.Core).
 
-## Quick start
+Public managed extensions should use `Azure.Deployments.Extensibility.Hosting.Managed`. FirstParty extensions use the internal FirstParty hosting SDK. Both hosting SDKs wrap this package.
+
+## Base host integration
+
+Hosting wrappers compose the shared pieces with a standard ASP.NET Core application:
 
 ```csharp
-using Azure.Deployments.Extensibility.AspNetCore;
+var builder = WebApplication.CreateBuilder(args);
 
-ExtensionApplication.Create(args)
-    .AddExtensionVersion("1.*.*", version => version
-        .ForResourceType("Fortune", type => type
-            .AddHandler<FortunePreviewHandler>()
-            .AddHandler<FortuneCreateOrUpdateHandler>()
-            .AddHandler<FortuneGetHandler>()
-            .AddHandler<FortuneDeleteHandler>()))
-    .Run();
+builder.Services.AddBicepExtensionServices();
+
+var registration = BicepExtensionRegistration.Create(builder.Services, extension => extension
+    .ForResourceType("Fortune", type => type
+        .AddHandler<FortunePreviewHandler>()
+        .AddHandler<FortuneCreateOrUpdateHandler>()
+        .AddHandler<FortuneGetHandler>()
+        .AddHandler<FortuneDeleteHandler>()));
+
+builder.Services.AddSingleton<IBicepExtensionResolver>(
+    new MyExactVersionResolver("1.0.0", registration));
+
+var app = builder.Build();
+
+app.UseBicepExtensionMiddlewares();
+app.MapBicepExtensionEndpoints();
+
+await app.RunAsync();
 ```
 
-`ExtensionApplication` handles JSON serialization, error handling, correlation headers, culture propagation, and endpoint routing automatically.
+The wrapper owns version-selection policy by implementing `IBicepExtensionResolver`. Managed uses exact ordinal version matching; FirstParty owns range parsing and multi-version selection internally.
 
 ## Key concepts
 
 ### Handler registration
 
-Register handlers by extension version range and optional resource type. The framework auto-detects which handler interfaces each class implements (`IResourcePreviewHandler`, `IResourceCreateOrUpdateHandler`, `IResourceGetHandler`, `IResourceDeleteHandler`, `ILongRunningOperationGetHandler`).
+Register handlers through `BicepExtensionRegistration.Create`. The framework auto-detects which handler interfaces each class implements (`IResourcePreviewHandler`, `IResourceCreateOrUpdateHandler`, `IResourceGetHandler`, `IResourceDeleteHandler`, `ILongRunningOperationGetHandler`).
 
 ```csharp
-app.AddExtensionVersion(">=1.0.0 <2.0.0", version => version
-    .AddHandler<FallbackHandler>()                    // default handler for this version range
-    .ForResourceType("Employee", type => type         // resource-type-specific handlers
+BicepExtensionRegistration.Create(services, extension => extension
+    .AddHandler<FallbackHandler>()
+    .ForResourceType("Employee", type => type
         .AddHandler<EmployeePreviewHandler>()
         .AddHandler<EmployeeCreateOrUpdateHandler>()));
 ```
@@ -46,54 +60,29 @@ Extend one of the typed base classes to work with strongly-typed models instead 
 
 Each base class automatically deserializes the request and serializes the response using the ASP.NET Core `JsonOptions`.
 
-### Behaviors (decorators)
+### Behaviors
 
-Behaviors wrap handler invocations for cross-cutting concerns such as validation, logging, or authorization. They execute in order: **global → version-scoped → resource-type-scoped**.
+Behaviors wrap handler invocations for cross-cutting concerns such as validation, logging, or authorization. They execute in order: **global → registration-scoped → resource-type-scoped**.
 
 ```csharp
-// Global — runs on every handler invocation.
-app.AddGlobalHandlerBehavior<LoggingBehavior>();
+services.AddBicepExtensionGlobalHandlerBehavior<LoggingBehavior>();
 
-app.AddExtensionVersion("1.*.*", version => version
-    // Version-scoped — runs on all handlers in this version range.
+BicepExtensionRegistration.Create(services, extension => extension
     .AddHandlerBehavior<ApiVersionValidationBehavior>()
     .ForResourceType("Fortune", type => type
-        // Resource-type-scoped — runs only on Fortune handlers.
         .AddHandlerBehavior<FortuneAuthorizationBehavior>()
         .AddHandler<FortuneCreateOrUpdateHandler>()));
 ```
 
 Implement `IResourcePreviewBehavior`, `IResourceCreateOrUpdateBehavior`, `IResourceGetBehavior`, `IResourceDeleteBehavior`, or `ILongRunningOperationGetBehavior` as needed. A single class can implement multiple behavior interfaces.
 
-### Scalar API explorer
-
-Enable a development-time API explorer powered by [Scalar](https://scalar.com/) with request/response examples:
-
-```csharp
-app.EnableDevelopmentScalarApiExplorer(explorer => explorer
-    .WithTitle("My Extension API")
-    .WithExtensionVersions("1.0.0", "2.0.0")
-    .ConfigureExamples(examples => examples
-        .ForPreview(requestExample, responseExample)
-        .ForCreateOrUpdate(requestExample, responseExample)));
-```
-
-### Request headers
-
-Read extensibility request headers using `HttpContextExtensions`:
-
-```csharp
-var clientRequestId = httpContext.GetClientRequestId();
-var correlationId = httpContext.GetCorrelationRequestId();
-var tenantId = httpContext.GetClientTenantId();
-```
-
 ## Documentation
 
-- [Bicep Extension API Contract v2](https://github.com/Azure/bicep-extensibility/blob/main/docs/v2/contract.md)
-- [Preview Operation](https://github.com/Azure/bicep-extensibility/blob/main/docs/v2/preview-operation.md)
-- [Asynchronous Operations](https://github.com/Azure/bicep-extensibility/blob/main/docs/v2/async-operations.md)
-- [Sample Extension (Magic Eight Ball)](https://github.com/Azure/bicep-extensibility/tree/main/sample/MagicEightBallExtension)
+- [SDK overview](https://github.com/Azure/bicep-extensibility/blob/main/docs/sdks/index.md)
+- [Managed SDK](https://github.com/Azure/bicep-extensibility/blob/main/docs/sdks/managed.md)
+- [Bicep Extension API Contract](https://github.com/Azure/bicep-extensibility/blob/main/docs/contract/contract.md)
+- [Preview Operation](https://github.com/Azure/bicep-extensibility/blob/main/docs/contract/preview-operation.md)
+- [Asynchronous Operations](https://github.com/Azure/bicep-extensibility/blob/main/docs/contract/async-operations.md)
 
 ## License
 

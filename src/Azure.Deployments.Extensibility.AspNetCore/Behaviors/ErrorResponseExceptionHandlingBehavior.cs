@@ -14,6 +14,9 @@ namespace Azure.Deployments.Extensibility.AspNetCore.Behaviors;
 /// to an <see cref="ErrorResponse"/> result instead of letting it propagate as an unhandled exception.
 /// </summary>
 /// <remarks>
+/// Compatibility behavior retained for the legacy <c>ExtensionApplication</c> wrapper.
+/// Delete in the follow-up legacy-removal PR after consumers move to Hosting.Managed or Hosting.FirstParty.
+///
 /// Registered by default in <see cref="ExtensionApplication"/>. Runs as the outermost
 /// decorator so that all exceptions are captured regardless of other decorators.
 /// </remarks>

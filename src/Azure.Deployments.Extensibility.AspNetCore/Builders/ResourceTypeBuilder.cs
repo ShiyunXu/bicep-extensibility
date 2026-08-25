@@ -15,6 +15,10 @@ namespace Azure.Deployments.Extensibility.AspNetCore;
 /// Configures handler registrations scoped to a specific resource type
 /// within an extension version range.
 /// </summary>
+/// <remarks>
+/// Compatibility surface retained for existing consumers during the hosting SDK migration.
+/// Delete in the follow-up legacy-removal PR after consumers move to Hosting.Managed or Hosting.FirstParty.
+/// </remarks>
 public sealed class ResourceTypeBuilder
 {
     private readonly IServiceCollection services;

@@ -11,6 +11,10 @@ namespace Azure.Deployments.Extensibility.AspNetCore.Handlers;
 /// A fallback handler returned by <see cref="HandlerRegistry"/> when the requested
 /// extension version does not match any registered version range.
 /// </summary>
+/// <remarks>
+/// Compatibility fallback retained for the legacy <c>ExtensionApplication</c> wrapper.
+/// Delete in the follow-up legacy-removal PR after consumers move to Hosting.Managed or Hosting.FirstParty.
+/// </remarks>
 internal sealed class UnknownExtensionVersionHandler :
     IResourcePreviewHandler,
     IResourceCreateOrUpdateHandler,

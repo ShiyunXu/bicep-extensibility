@@ -19,6 +19,10 @@ namespace Azure.Deployments.Extensibility.AspNetCore;
 /// Provides a fluent API that handles JSON serialization, middleware, routing,
 /// and pipeline behavior configuration automatically.
 /// </summary>
+/// <remarks>
+/// Compatibility surface retained for existing consumers during the hosting SDK migration.
+/// Delete in the follow-up legacy-removal PR after consumers move to Hosting.Managed or Hosting.FirstParty.
+/// </remarks>
 /// <example>
 /// <code><![CDATA[
 /// ExtensionApplication.Create(args)
@@ -198,7 +202,7 @@ public class ExtensionApplication
     {
         if (this.apiExplorerBuilder is { } explorer)
         {
-            app.MapDevelopmentScalarApiExplorer(
+            app.MapBicepScalarApiExplorer(
                 explorer.ExamplesConfigurator,
                 explorer.Title,
                 explorer.ExtensionVersions);

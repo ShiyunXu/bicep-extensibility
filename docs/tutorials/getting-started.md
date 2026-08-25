@@ -1,9 +1,11 @@
 # Getting Started
 
-> [!NOTE]
-> These tutorials use the **AspNetCore SDK**, which is currently intended for **first-party (Microsoft-internal) extension authors**. A wrapper SDK for third-party and local extension development will be published separately.
+This guide is the starting point for **public and third-party extension developers**. It walks you through building a Bicep extension with the Managed Hosting SDK.
 
-This guide walks you through building your first Bicep extension using the AspNetCore SDK.
+> [!IMPORTANT]
+> The extensibility platform and SDKs are still a work in progress. They are not ready for extension authors to consume yet. This tutorial describes the planned authoring experience and may change before release.
+
+Microsoft internal teams can also use the Managed Hosting SDK if they want the managed extension runtime. Teams with ARM-integrated, self-hosted services should start with the internal FirstParty Hosting SDK docs instead. You can still use the public [Core SDK](../sdks/core.md) and [Extension API Contract](../contract/contract.md) docs as reference.
 
 ## Prerequisites
 
@@ -14,7 +16,16 @@ This guide walks you through building your first Bicep extension using the AspNe
 ```bash
 dotnet new web -n MyExtension
 cd MyExtension
-dotnet add package Azure.Deployments.Extensibility.AspNetCore
+dotnet add package Azure.Deployments.Extensibility.Hosting.Managed
+```
+
+Set the managed extension identity in `MyExtension.csproj`:
+
+```xml
+<PropertyGroup>
+  <BicepExtensionName>Contoso.MyExtension</BicepExtensionName>
+  <BicepExtensionVersion>1.0.0</BicepExtensionVersion>
+</PropertyGroup>
 ```
 
 ## 2. Define a handler
@@ -54,25 +65,32 @@ public class MyResourceCreateOrUpdateHandler : IResourceCreateOrUpdateHandler
 Replace the contents of `Program.cs`:
 
 ```csharp
-using Azure.Deployments.Extensibility.AspNetCore;
+using Azure.Deployments.Extensibility.Hosting.Managed;
 
-ExtensionApplication.Create(args)
-    .AddExtensionVersion("1.*.*", version => version
-        .ForResourceType("MyResource", type => type
-            .AddHandler<MyResourceCreateOrUpdateHandler>()
-            .AddHandler<MyResourceGetHandler>()
-            .AddHandler<MyResourceDeleteHandler>()
-            .AddHandler<MyResourcePreviewHandler>()))
-    .Run();
+var builder = WebApplication.CreateBuilder(args);
+
+builder.AddBicepExtension(extension => extension
+    .ForResourceType("MyResource", type => type
+        .AddHandler<MyResourceCreateOrUpdateHandler>()
+        .AddHandler<MyResourceGetHandler>()
+        .AddHandler<MyResourceDeleteHandler>()
+        .AddHandler<MyResourcePreviewHandler>()));
+
+var app = builder.Build();
+
+app.MapBicepExtension();
+
+await app.RunAsync();
 ```
 
 Key concepts:
 
-- **`AddExtensionVersion`** — registers handlers for a semantic version range. The extension host routes requests to the matching version.
-- **`ForResourceType`** — scopes handlers to a specific resource type name.
-- **`AddHandler<T>`** — registers a handler. The SDK infers the operation (create, get, delete, preview, LRO) from the interface the handler implements.
+- **`BicepExtensionVersion`**: declares the exact extension version served by this process. The Managed SDK compares incoming route versions ordinally.
+- **`AddBicepExtension`**: registers the managed host services and handlers.
+- **`ForResourceType`**: scopes handlers to a specific resource type name.
+- **`AddHandler<T>`**: registers a handler. The SDK infers the operation (create, get, delete, preview, LRO) from the interface the handler implements.
 
-Handlers registered directly on the version builder (outside `ForResourceType`) act as **generic handlers** that match any resource type without a type-specific handler. This is useful for resource-type-agnostic operations like LRO polling.
+Handlers registered directly on the extension builder (outside `ForResourceType`) act as **generic handlers** that match any resource type without a type-specific handler. This is useful for resource-type-agnostic operations like LRO polling.
 
 ## 4. Run and test
 
@@ -104,21 +122,22 @@ curl -X POST http://localhost:5000/1.0.0/resource/preview \
 Behaviors are pipeline decorators that run before and after handlers. Use them for cross-cutting concerns like validation, logging, or retry logic.
 
 ```csharp
-app.AddExtensionVersion("1.*.*", version => version
+builder.AddBicepExtension(extension => extension
     .AddHandlerBehavior<MyValidationBehavior>()
     .ForResourceType("MyResource", type => type
         .AddHandler<MyResourceCreateOrUpdateHandler>()));
 ```
 
 Behaviors can be registered at three levels:
-- **Global** — `app.AddGlobalHandlerBehavior<T>()` runs for every handler across all versions.
-- **Version-scoped** — `version.AddHandlerBehavior<T>()` runs for handlers in that version range.
-- **Resource-type-scoped** — `type.AddHandlerBehavior<T>()` runs only for handlers of that resource type.
+- **Global**: `builder.Services.AddBicepExtensionGlobalHandlerBehavior<T>()` runs for every handler.
+- **Extension-scoped**: `extension.AddHandlerBehavior<T>()` runs for handlers in this managed extension registration.
+- **Resource-type-scoped**: `type.AddHandlerBehavior<T>()` runs only for handlers of that resource type.
 
 ## Next Steps
 
-- [Typed Handlers](typed-handlers.md) — use strongly-typed models instead of raw `JsonObject`.
-- [Behaviors](behaviors.md) — add cross-cutting concerns like validation and logging.
-- [Validators](validators.md) — validate requests with a fluent DSL.
+- [Managed Hosting SDK](../sdks/managed.md): understand what the host configures for you.
+- [Typed Handlers](typed-handlers.md): use strongly-typed models instead of raw `JsonObject`.
+- [Behaviors](behaviors.md): add cross-cutting concerns like validation and logging.
+- [Validators](validators.md): validate requests with a fluent DSL.
 - Read the [API Contract](../contract/contract.md) for the complete protocol specification.
 - Explore the [Magic 8-Ball sample](https://github.com/Azure/bicep-extensibility/tree/main/sample/MagicEightBallExtension) for a full working example covering all 5 endpoints.

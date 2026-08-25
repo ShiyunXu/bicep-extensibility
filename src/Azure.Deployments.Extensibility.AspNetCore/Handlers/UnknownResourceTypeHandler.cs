@@ -11,6 +11,10 @@ namespace Azure.Deployments.Extensibility.AspNetCore.Handlers;
 /// A fallback handler returned by <see cref="HandlerRegistry"/> when the requested
 /// resource type does not match any registered resource-type-specific or generic handler.
 /// </summary>
+/// <remarks>
+/// Compatibility fallback retained for the legacy <c>ExtensionApplication</c> wrapper.
+/// Delete in the follow-up legacy-removal PR after consumers move to Hosting.Managed or Hosting.FirstParty.
+/// </remarks>
 internal sealed class UnknownResourceTypeHandler :
     IResourcePreviewHandler,
     IResourceCreateOrUpdateHandler,

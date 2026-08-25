@@ -16,6 +16,10 @@ namespace Azure.Deployments.Extensibility.AspNetCore;
 /// Handlers registered directly on this builder are default (generic) handlers.
 /// Use <see cref="ForResourceType"/> to register handlers scoped to a named resource type.
 /// </summary>
+/// <remarks>
+/// Compatibility surface retained for existing consumers during the hosting SDK migration.
+/// Delete in the follow-up legacy-removal PR after consumers move to Hosting.Managed or Hosting.FirstParty.
+/// </remarks>
 public sealed class ExtensionVersionBuilder
 {
     private readonly IServiceCollection services;

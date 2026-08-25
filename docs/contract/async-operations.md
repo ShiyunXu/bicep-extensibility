@@ -72,37 +72,21 @@ The `status` field is an open union. Extensions may define custom non-terminal v
 
 #### Create or Update
 
-```mermaid
-sequenceDiagram
-    participant Host as Extensibility Host
-    participant Ext as Extension
-
-    Host->>Ext: createOrUpdate
-    Ext-->>Host: Resource (status: Running)
-
-    Host->>Ext: get
-    Ext-->>Host: Resource (status: Running)
-
-    Host->>Ext: get
-    Ext-->>Host: Resource (status: Succeeded)
-```
+1. The Extensibility Host calls `createOrUpdate`.
+2. The extension returns `Resource` with `status: "Running"`.
+3. The Extensibility Host calls `get`.
+4. The extension returns `Resource` with `status: "Running"`.
+5. The Extensibility Host calls `get` again.
+6. The extension returns `Resource` with `status: "Succeeded"`.
 
 #### Delete
 
-```mermaid
-sequenceDiagram
-    participant Host as Extensibility Host
-    participant Ext as Extension
-
-    Host->>Ext: delete
-    Ext-->>Host: Resource (status: Deleting)
-
-    Host->>Ext: get
-    Ext-->>Host: Resource (status: Deleting)
-
-    Host->>Ext: get
-    Ext-->>Host: ErrorResponse (ResourceNotFound)
-```
+1. The Extensibility Host calls `delete`.
+2. The extension returns `Resource` with `status: "Deleting"`.
+3. The Extensibility Host calls `get`.
+4. The extension returns `Resource` with `status: "Deleting"`.
+5. The Extensibility Host calls `get` again.
+6. The extension returns `ErrorResponse` with code `ResourceNotFound`.
 
 ### Key Rules
 
@@ -349,40 +333,23 @@ The flow differs slightly between create/update and delete: after a successful c
 
 #### Create or Update
 
-```mermaid
-sequenceDiagram
-    participant Host as Extensibility Host
-    participant Ext as Extension
-
-    Host->>Ext: createOrUpdate
-    Ext-->>Host: LRO (status: Running, handle: ...)
-
-    Host->>Ext: getLongRunningOperation(handle)
-    Ext-->>Host: LRO (status: Running, retry: 10)
-
-    Host->>Ext: getLongRunningOperation(handle)
-    Ext-->>Host: LRO (status: Succeeded)
-
-    Host->>Ext: get
-    Ext-->>Host: Resource (status: Succeeded)
-```
+1. The Extensibility Host calls `createOrUpdate`.
+2. The extension returns `LongRunningOperation` with `status: "Running"` and an operation handle.
+3. The Extensibility Host calls `getLongRunningOperation` with the handle.
+4. The extension returns `LongRunningOperation` with `status: "Running"` and a retry interval.
+5. The Extensibility Host calls `getLongRunningOperation` again.
+6. The extension returns `LongRunningOperation` with `status: "Succeeded"`.
+7. The Extensibility Host calls `get`.
+8. The extension returns `Resource` with `status: "Succeeded"`.
 
 #### Delete
 
-```mermaid
-sequenceDiagram
-    participant Host as Extensibility Host
-    participant Ext as Extension
-
-    Host->>Ext: delete
-    Ext-->>Host: LRO (status: Deleting, handle: ...)
-
-    Host->>Ext: getLongRunningOperation(handle)
-    Ext-->>Host: LRO (status: Deleting, retry: 10)
-
-    Host->>Ext: getLongRunningOperation(handle)
-    Ext-->>Host: LRO (status: Succeeded)
-```
+1. The Extensibility Host calls `delete`.
+2. The extension returns `LongRunningOperation` with `status: "Deleting"` and an operation handle.
+3. The Extensibility Host calls `getLongRunningOperation` with the handle.
+4. The extension returns `LongRunningOperation` with `status: "Deleting"` and a retry interval.
+5. The Extensibility Host calls `getLongRunningOperation` again.
+6. The extension returns `LongRunningOperation` with `status: "Succeeded"`.
 
 ### Key Rules
 
@@ -601,16 +568,16 @@ If the operation is canceled (e.g., the deployment is canceled by the user), the
 | Scenario | Status Code |
 |----------|-------------|
 | CreateOrUpdate / delete accepted (operation in progress) | `200 OK` |
-| Get polling — operation in progress or succeeded | `200 OK` |
-| Get polling — delete succeeded (resource not found) | `404 Not Found` |
+| Get polling, operation in progress or succeeded | `200 OK` |
+| Get polling, delete succeeded (resource not found) | `404 Not Found` |
 
 ### LRO
 
 | Scenario | Status Code |
 |----------|-------------|
 | CreateOrUpdate / delete accepted (operation in progress) | `202 Accepted` |
-| Get Long-Running Operation — in progress or terminal | `200 OK` |
-| Get Long-Running Operation — polling failure (not an operation failure) | `4xx / 5xx` |
+| Get Long-Running Operation, in progress or terminal | `200 OK` |
+| Get Long-Running Operation, polling failure (not an operation failure) | `4xx / 5xx` |
 | Final get after successful createOrUpdate | `200 OK` |
 
 ---

@@ -2,20 +2,24 @@
 
 Behaviors are pipeline decorators that wrap handler invocations. Use them for cross-cutting concerns like validation, logging, authorization, or error handling.
 
+> [!IMPORTANT]
+> The extensibility platform and SDKs are still a work in progress. They are not ready for extension authors to consume yet, and the APIs shown here may change before release.
+
+This tutorial applies to public managed extensions and first-party extensions. The examples use Managed SDK registration names; first-party teams should follow the equivalent registration APIs from the internal FirstParty Hosting SDK docs.
+
 ## How behaviors work
 
 A behavior receives the request and a `next` delegate. Call `next` to continue the pipeline, or return early to short-circuit:
 
 ```
-Request → [Behavior A] → [Behavior B] → [Handler] → Response
-                ↑              ↑              ↑
-            can inspect    can inspect    does the work
-            can modify     can modify
-            can short-     can short-
-            circuit        circuit
+Request
+  then Behavior A
+  then Behavior B
+  then Handler
+  then Response
 ```
 
-Behaviors execute in registration order: **global → version-scoped → resource-type-scoped**.
+For Managed extensions, behaviors execute in this order: **global, extension-scoped, then resource-type-scoped**. FirstParty hosts can add version-range-scoped behavior through the internal FirstParty SDK.
 
 ## Operation-specific interfaces
 
@@ -118,18 +122,18 @@ public sealed partial class ResponseLoggingBehavior :
 
 ### Global behaviors
 
-Run for **every handler** across all extension versions:
+Run for **every handler**:
 
 ```csharp
-app.AddGlobalHandlerBehavior<ResponseLoggingBehavior>();
+builder.Services.AddBicepExtensionGlobalHandlerBehavior<ResponseLoggingBehavior>();
 ```
 
-### Version-scoped behaviors
+### Extension-scoped behaviors
 
-Run for handlers in a specific version range:
+Run for handlers in the managed extension registration:
 
 ```csharp
-app.AddExtensionVersion("1.*.*", version => version
+builder.AddBicepExtension(extension => extension
     .AddHandlerBehavior(sp => new ApiVersionValidationBehavior("2024-01-01", "2024-01-01-preview"))
     ...);
 ```
@@ -164,9 +168,9 @@ Or use the generic overload when all dependencies are in DI:
 Given this registration:
 
 ```csharp
-app.AddGlobalHandlerBehavior<LoggingBehavior>();
+builder.Services.AddBicepExtensionGlobalHandlerBehavior<LoggingBehavior>();
 
-app.AddExtensionVersion("1.*.*", version => version
+builder.AddBicepExtension(extension => extension
     .AddHandlerBehavior<ApiVersionBehavior>()
     .ForResourceType("Widget", type => type
         .AddHandlerBehavior<WidgetAuthBehavior>()
@@ -176,10 +180,10 @@ app.AddExtensionVersion("1.*.*", version => version
 A create-or-update request for version `1.0.0` and type `Widget` executes:
 
 ```
-LoggingBehavior → ApiVersionBehavior → WidgetAuthBehavior → WidgetCreateOrUpdateHandler
+LoggingBehavior, then ApiVersionBehavior, then WidgetAuthBehavior, then WidgetCreateOrUpdateHandler
 ```
 
 ## Next steps
 
-- [Typed Handlers](typed-handlers.md) — use strongly-typed models in your handlers.
-- [Validators](validators.md) — validate request models with a fluent DSL.
+- [Typed Handlers](typed-handlers.md): use strongly-typed models in your handlers.
+- [Validators](validators.md): validate request models with a fluent DSL.

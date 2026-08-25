@@ -7,8 +7,8 @@ This document provides detailed guidance and examples for implementing the previ
 The preview operation simulates a resource creation or update without persisting any changes. It enables the deployment engine to show users what a deployment *would* produce (read-only properties, default values, validation errors, etc.) before any real changes are made.
 
 Preview is a **best-effort operation**. Extensions should implement it as completely as possible, but are not required
-to handle every scenario. When a preview cannot be meaningfully produced — for example, because the identifiers,
-configuration, or other key properties are unevaluated — the extension may return a `PreviewNotSupported` error instead
+to handle every scenario. When a preview cannot be meaningfully produced, for example because the identifiers,
+configuration, or other key properties are unevaluated, the extension may return a `PreviewNotSupported` error instead
 of a partial or misleading response. See [Unprocessable Preview](#unprocessable-preview) for details.
 
 | | Type |
@@ -41,7 +41,7 @@ model ResourcePreviewSpecificationMetadata {
 }
 ```
 
-The `ResourcePreviewSpecification` extends the standard `ResourceSpecification` with an optional `metadata` object. 
+The `ResourcePreviewSpecification` extends the standard `ResourceSpecification` with an optional `metadata` object.
 When present, `metadata.unevaluated` lists the JSON Pointer paths to properties whose values are unresolved ARM template language expressions.
 
 ## Unevaluated Expressions
@@ -223,14 +223,14 @@ Properties containing ARM template language expressions that the deployment engi
 {
   "metadata": {
     "unevaluated": ["/identifiers/name"]
-  }  
+  }
 }
 ```
 
 ## Unprocessable Preview
 
-When the extension cannot produce any meaningful preview — for instance because the identifiers, configuration, or other
-essential inputs are unevaluated — it should return an `ErrorResponse` with error code `PreviewNotSupported` and an
+When the extension cannot produce any meaningful preview, for instance because the identifiers, configuration, or other
+essential inputs are unevaluated, it should return an `ErrorResponse` with error code `PreviewNotSupported` and an
 error message explaining the reason.
 
 ### Effect on the Deployment Engine
@@ -551,9 +551,9 @@ The deployment engine calls get to retrieve the resource's current state.
 In this scenario, there are no partially unevaluated or unknown resource identifiers or extension configuration, so
 What-If will take the preview results and the current state to produce a "Definite Modify" change for this resource.
 
-In the preview result, it can see that the `lastModified` and `badgeNumber` properies are calculated properties. This 
+In the preview result, it can see that the `lastModified` and `badgeNumber` properies are calculated properties. This
 means that their values are calculated on demand and may change between the preview time and submission time. Properties
-that are calculated on demand are typically considered as noise in What-If output, meaning it's generally not useful 
+that are calculated on demand are typically considered as noise in What-If output, meaning it's generally not useful
 to see them. If a deployments user wishes to collect badge numbers, they should do so after submitting the
 update and not depend on What-if for those values. In the what-if output below, those properties are omitted.
 

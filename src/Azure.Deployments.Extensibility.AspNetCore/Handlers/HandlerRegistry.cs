@@ -26,6 +26,9 @@ internal record HandlerResolution<THandler>(THandler Handler, SemVersionRange? M
 /// (registered via <c>ForResourceType</c>).
 /// </summary>
 /// <remarks>
+/// Compatibility surface retained for the legacy <c>ExtensionApplication</c> wrapper.
+/// Delete in the follow-up legacy-removal PR after consumers move to Hosting.Managed or Hosting.FirstParty.
+///
 /// <see cref="ResolveHandler{THandler}"/> never throws. Instead, it returns an
 /// <see cref="UnknownExtensionVersionHandler"/> or <see cref="UnknownResourceTypeHandler"/>
 /// singleton so that pipeline behaviors (e.g., logging) still run for error cases.
