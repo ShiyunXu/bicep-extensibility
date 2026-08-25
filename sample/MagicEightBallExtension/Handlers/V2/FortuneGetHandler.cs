@@ -9,7 +9,7 @@ using MagicEightBallExtension.Models;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 
-namespace MagicEightBallExtension.Handlers.V2;
+namespace MagicEightBallExtension.Handlers;
 
 /// <summary>
 /// Retrieves a fortune resource (v2) by its identifiers, including the v2 "confidence" and "mood" fields.

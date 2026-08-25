@@ -9,7 +9,6 @@ using MagicEightBallExtension.Data;
 using MagicEightBallExtension.Handlers;
 using Microsoft.AspNetCore.Http.Json;
 using V1 = MagicEightBallExtension.Handlers.V1;
-using V2 = MagicEightBallExtension.Handlers.V2;
 
 var app = ExtensionApplication.Create(args);
 
@@ -48,10 +47,10 @@ app.AddExtensionVersion("2.*.*", version => version
     .AddHandlerBehavior(sp => new ApiVersionValidationBehavior("2025-01-01", "2025-01-01-preview")) // 2025-01-01 or 2025-01-01-preview
     .AddHandler<FortuneLongRunningOperationGetHandler>()
     .ForResourceType("Fortune", type => type
-        .AddHandler<V2.FortunePreviewHandler>()
-        .AddHandler<V2.FortuneCreateOrUpdateHandler>()
-        .AddHandler<V2.FortuneGetHandler>()
-        .AddHandler<V2.FortuneDeleteHandler>()));
+        .AddHandler<FortunePreviewHandler>()
+        .AddHandler<FortuneCreateOrUpdateHandler>()
+        .AddHandler<FortuneGetHandler>()
+        .AddHandler<FortuneDeleteHandler>()));
 
 app.EnableDevelopmentScalarApiExplorer(explorer => explorer
     .WithTitle("Magic Eight Ball Extension API")

@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace MagicEightBallExtension.Handlers.V2;
+namespace MagicEightBallExtension.Handlers;
 
 /// <summary>
 /// Creates or updates a fortune resource (v2). Adds "confidence" and "mood" to the fortune response.

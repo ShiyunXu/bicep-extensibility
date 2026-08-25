@@ -5,8 +5,5 @@
   items:
   - name: API Reference
     href: api-core/
-- name: AspNetCore
-  href: aspnetcore.md
-  items:
-  - name: API Reference
-    href: api-aspnetcore/
+- name: Hosting
+  href: hosting.md

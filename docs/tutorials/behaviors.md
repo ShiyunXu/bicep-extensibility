@@ -15,7 +15,7 @@ Request → [Behavior A] → [Behavior B] → [Handler] → Response
             circuit        circuit
 ```
 
-Behaviors execute in registration order: **global → version-scoped → resource-type-scoped**.
+Behaviors execute in registration order: **global → extension-scoped → resource-type-scoped**.
 
 ## Operation-specific interfaces
 
@@ -121,7 +121,7 @@ public sealed partial class ResponseLoggingBehavior :
 Run for **every handler** across all extension versions:
 
 ```csharp
-app.AddGlobalHandlerBehavior<ResponseLoggingBehavior>();
+builder.Services.AddBicepExtensionGlobalHandlerBehavior<ResponseLoggingBehavior>();
 ```
 
 ### Version-scoped behaviors
@@ -129,7 +129,7 @@ app.AddGlobalHandlerBehavior<ResponseLoggingBehavior>();
 Run for handlers in a specific version range:
 
 ```csharp
-app.AddExtensionVersion("1.*.*", version => version
+builder.AddBicepExtension("1.0.0", extension => extension
     .AddHandlerBehavior(sp => new ApiVersionValidationBehavior("2024-01-01", "2024-01-01-preview"))
     ...);
 ```
@@ -139,7 +139,7 @@ app.AddExtensionVersion("1.*.*", version => version
 Run only for handlers of a specific resource type:
 
 ```csharp
-.ForResourceType("Widget", type => type
+.ForResourceType("Widget", resourceType => resourceType
     .AddHandlerBehavior<WidgetAuthorizationBehavior>()
     .AddHandler<WidgetCreateOrUpdateHandler>()
     ...);
@@ -164,11 +164,11 @@ Or use the generic overload when all dependencies are in DI:
 Given this registration:
 
 ```csharp
-app.AddGlobalHandlerBehavior<LoggingBehavior>();
+builder.Services.AddBicepExtensionGlobalHandlerBehavior<LoggingBehavior>();
 
-app.AddExtensionVersion("1.*.*", version => version
+builder.AddBicepExtension("1.0.0", extension => extension
     .AddHandlerBehavior<ApiVersionBehavior>()
-    .ForResourceType("Widget", type => type
+    .ForResourceType("Widget", resourceType => resourceType
         .AddHandlerBehavior<WidgetAuthBehavior>()
         .AddHandler<WidgetCreateOrUpdateHandler>()));
 ```

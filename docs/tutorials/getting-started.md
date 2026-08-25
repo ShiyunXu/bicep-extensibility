@@ -1,9 +1,12 @@
 # Getting Started
 
 > [!NOTE]
-> These tutorials use the **AspNetCore SDK**, which is currently intended for **first-party (Microsoft-internal) extension authors**. A wrapper SDK for third-party and local extension development will be published separately.
+> These tutorials use the public **Hosting SDK** wrapper for third-party and local extension authors. See [Hosting SDK](../sdks/hosting.md) for the public entry point.
 
-This guide walks you through building your first Bicep extension using the AspNetCore SDK.
+This guide walks you through building your first Bicep extension using the public Hosting SDK.
+
+> [!WARNING]
+> The extensibility platform is still a work in progress. The public authoring experience is not yet ready for broad extension-author consumption.
 
 ## Prerequisites
 
@@ -14,7 +17,7 @@ This guide walks you through building your first Bicep extension using the AspNe
 ```bash
 dotnet new web -n MyExtension
 cd MyExtension
-dotnet add package Azure.Deployments.Extensibility.AspNetCore
+dotnet add package Azure.Deployments.Extensibility.Hosting
 ```
 
 ## 2. Define a handler
@@ -55,24 +58,30 @@ Replace the contents of `Program.cs`:
 
 ```csharp
 using Azure.Deployments.Extensibility.AspNetCore;
+using Microsoft.AspNetCore.Builder;
 
-ExtensionApplication.Create(args)
-    .AddExtensionVersion("1.*.*", version => version
-        .ForResourceType("MyResource", type => type
-            .AddHandler<MyResourceCreateOrUpdateHandler>()
-            .AddHandler<MyResourceGetHandler>()
-            .AddHandler<MyResourceDeleteHandler>()
-            .AddHandler<MyResourcePreviewHandler>()))
-    .Run();
+var builder = WebApplication.CreateBuilder(args);
+builder.AddBicepExtension("1.0.0", extension => extension
+    .ForResourceType("MyResource", resourceType => resourceType
+        .AddHandler<MyResourceCreateOrUpdateHandler>()
+        .AddHandler<MyResourceGetHandler>()
+        .AddHandler<MyResourceDeleteHandler>()
+        .AddHandler<MyResourcePreviewHandler>()));
+
+var app = builder.Build();
+app.UseBicepExtension();
+await app.RunAsync();
 ```
+
+The Hosting SDK also expects the entry assembly to declare `BicepExtensionIdentity` assembly metadata so it can identify the extension.
 
 Key concepts:
 
-- **`AddExtensionVersion`** — registers handlers for a semantic version range. The extension host routes requests to the matching version.
+- **`AddBicepExtension`** — registers a single exact extension version and the host wiring for the extension.
 - **`ForResourceType`** — scopes handlers to a specific resource type name.
 - **`AddHandler<T>`** — registers a handler. The SDK infers the operation (create, get, delete, preview, LRO) from the interface the handler implements.
 
-Handlers registered directly on the version builder (outside `ForResourceType`) act as **generic handlers** that match any resource type without a type-specific handler. This is useful for resource-type-agnostic operations like LRO polling.
+Handlers registered directly on the extension builder (outside `ForResourceType`) act as **generic handlers** that match any resource type without a type-specific handler. This is useful for resource-type-agnostic operations like LRO polling.
 
 ## 4. Run and test
 
@@ -104,16 +113,16 @@ curl -X POST http://localhost:5000/1.0.0/resource/preview \
 Behaviors are pipeline decorators that run before and after handlers. Use them for cross-cutting concerns like validation, logging, or retry logic.
 
 ```csharp
-app.AddExtensionVersion("1.*.*", version => version
+builder.AddBicepExtension("1.0.0", extension => extension
     .AddHandlerBehavior<MyValidationBehavior>()
-    .ForResourceType("MyResource", type => type
+    .ForResourceType("MyResource", resourceType => resourceType
         .AddHandler<MyResourceCreateOrUpdateHandler>()));
 ```
 
 Behaviors can be registered at three levels:
-- **Global** — `app.AddGlobalHandlerBehavior<T>()` runs for every handler across all versions.
-- **Version-scoped** — `version.AddHandlerBehavior<T>()` runs for handlers in that version range.
-- **Resource-type-scoped** — `type.AddHandlerBehavior<T>()` runs only for handlers of that resource type.
+- **Global** — `builder.Services.AddBicepExtensionGlobalHandlerBehavior<T>()` runs for every handler across all versions.
+- **Extension-scoped** — `extension.AddHandlerBehavior<T>()` runs for handlers in the extension registration.
+- **Resource-type-scoped** — `resourceType.AddHandlerBehavior<T>()` runs only for handlers of that resource type.
 
 ## Next Steps
 

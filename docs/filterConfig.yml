@@ -12,13 +12,13 @@ apiRules:
 
   # Hide obsolete members and InternalsVisibleTo attributes
   - exclude:
+      type: Member
       hasAttribute:
         uid: System.ObsoleteAttribute
-      type: Member
   - exclude:
+      type: Member
       hasAttribute:
         uid: System.Runtime.CompilerServices.InternalsVisibleToAttribute
-      type: Member
 
   # Legacy V1 provider types — superseded by V2 contract
   - exclude:

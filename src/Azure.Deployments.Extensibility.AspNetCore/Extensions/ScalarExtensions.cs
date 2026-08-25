@@ -18,9 +18,9 @@ using System.Text.Json.Nodes;
 namespace Azure.Deployments.Extensibility.AspNetCore.Extensions;
 
 /// <summary>
-/// Extension methods for adding the Scalar API explorer to an extensibility application.
+/// Extension methods for adding the Scalar API explorer to a Bicep extension host.
 /// </summary>
-internal static class ScalarExtensions
+public static class BicepScalarApiExplorerExtensions
 {
     private const string OpenApiDocumentName = "v2";
     private const string DefaultServerUrl = "http://localhost:8080";
@@ -44,7 +44,7 @@ internal static class ScalarExtensions
     /// app.Run();
     /// </code>
     /// </example>
-    public static WebApplication MapDevelopmentScalarApiExplorer(
+    public static WebApplication MapBicepScalarApiExplorer(
         this WebApplication app,
         Action<OpenApiExamplesBuilder>? configureExamples = null,
         string title = DefaultTitle,
@@ -78,7 +78,7 @@ internal static class ScalarExtensions
 
     private static string BuildOpenApiDocument(Action<OpenApiExamplesBuilder>? configureExamples, string[]? extensionVersions, string title, JsonSerializerOptions serializerOptions)
     {
-        var assembly = typeof(ScalarExtensions).Assembly;
+        var assembly = typeof(BicepScalarApiExplorerExtensions).Assembly;
         using var stream = assembly.GetManifestResourceStream("openapi.yaml")
             ?? throw new InvalidOperationException("Embedded OpenAPI specification not found.");
 

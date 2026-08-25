@@ -170,14 +170,20 @@ public class WidgetPreviewHandler
 ## 3. Register the handlers
 
 ```csharp
-ExtensionApplication.Create(args)
-    .AddExtensionVersion("1.*.*", version => version
-        .ForResourceType("Widget", type => type
-            .AddHandler<WidgetPreviewHandler>()
-            .AddHandler<WidgetCreateOrUpdateHandler>()
-            .AddHandler<WidgetGetHandler>()
-            .AddHandler<WidgetDeleteHandler>()))
-    .Run();
+using Azure.Deployments.Extensibility.AspNetCore;
+using Microsoft.AspNetCore.Builder;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.AddBicepExtension("1.0.0", extension => extension
+    .ForResourceType("Widget", resourceType => resourceType
+        .AddHandler<WidgetPreviewHandler>()
+        .AddHandler<WidgetCreateOrUpdateHandler>()
+        .AddHandler<WidgetGetHandler>()
+        .AddHandler<WidgetDeleteHandler>()));
+
+var app = builder.Build();
+app.UseBicepExtension();
+await app.RunAsync();
 ```
 
 ## Typed configuration
