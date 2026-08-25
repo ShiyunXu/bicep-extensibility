@@ -5,10 +5,18 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <NoWarn>$(NoWarn);1591</NoWarn>
+    <!-- A managed extension process hosts exactly one version. The Managed SDK package emits
+         these properties as assembly metadata read by AddBicepExtension at startup. -->
+    <ExtensionName>Contoso.MagicEightBall</ExtensionName>
+    <ExtensionVersion>2.0.0</ExtensionVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Azure.Deployments.Extensibility.AspNetCore\Azure.Deployments.Extensibility.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Azure.Deployments.Extensibility.Hosting.Managed\Azure.Deployments.Extensibility.Hosting.Managed.csproj" />
   </ItemGroup>
+
+  <!-- Project references do not flow NuGet build assets, so import the identity metadata
+       targets explicitly. Consuming the NuGet package imports them automatically. -->
+  <Import Project="..\..\src\Azure.Deployments.Extensibility.Hosting.Managed\build\Azure.Deployments.Extensibility.Hosting.Managed.targets" />
 
 </Project>

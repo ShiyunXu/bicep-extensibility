@@ -15,6 +15,8 @@ namespace Azure.Deployments.Extensibility.AspNetCore;
 /// Configures handler registrations scoped to a specific resource type
 /// within an extension version range.
 /// </summary>
+[Obsolete("ResourceTypeBuilder is part of the legacy range-aware hosting path and will be removed in a future release. Use IBicepResourceTypeBuilder with Hosting.Managed or Hosting.FirstParty instead. See SDK-Restructuring-Plan.md (PR 8).")]
+#pragma warning disable CS0618 // Type or member is obsolete — legacy graph consumed by legacy types.
 public sealed class ResourceTypeBuilder
 {
     private readonly IServiceCollection services;

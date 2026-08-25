@@ -13,6 +13,9 @@ using static Microsoft.AspNetCore.Http.TypedResults;
 
 namespace Azure.Deployments.Extensibility.AspNetCore.Handlers;
 
+// TODO: Legacy-only HTTP adapter retained for ExtensionApplication; delete with the legacy
+// range-aware graph (SDK-Restructuring-Plan.md, PR 8).
+#pragma warning disable CS0618 // Type or member is obsolete — legacy graph consumed by legacy types.
 internal static class HandlerDispatcher
 {
     public static async Task<IResult> DispatchResourcePreviewHandlerAsync(

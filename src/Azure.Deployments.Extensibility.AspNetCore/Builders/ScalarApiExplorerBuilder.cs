@@ -9,6 +9,7 @@ namespace Azure.Deployments.Extensibility.AspNetCore.Builders;
 /// A builder for configuring the Scalar API explorer, including its title,
 /// version examples, and request/response examples injected into the OpenAPI document.
 /// </summary>
+[Obsolete("ScalarApiExplorerBuilder is part of the legacy hosting path and will be removed in a future release. Use the standard-host Scalar mapping helper and OpenApiExamplesBuilder directly. See SDK-Restructuring-Plan.md (PR 8).")]
 public class ScalarApiExplorerBuilder
 {
     internal string Title { get; private set; } = ScalarExtensions.DefaultTitle;

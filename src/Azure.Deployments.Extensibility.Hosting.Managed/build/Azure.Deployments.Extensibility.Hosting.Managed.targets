@@ -1,0 +1,21 @@
+<Project>
+
+  <!--
+    Emits extension identity assembly metadata from the extension project's MSBuild properties.
+
+    Extension projects set:
+
+      <PropertyGroup>
+        <ExtensionName>MyCompany.MyExtension</ExtensionName>
+        <ExtensionVersion>1.0.0</ExtensionVersion>
+      </PropertyGroup>
+
+    Both values are required for managed (third-party) extensions because a managed extension
+    process hosts exactly one extension version.
+  -->
+  <ItemGroup Condition="'$(ExtensionName)' != '' or '$(ExtensionVersion)' != ''">
+    <AssemblyMetadata Include="BicepExtension.Name" Value="$(ExtensionName)" />
+    <AssemblyMetadata Include="BicepExtension.Version" Value="$(ExtensionVersion)" />
+  </ItemGroup>
+
+</Project>

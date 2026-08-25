@@ -9,6 +9,7 @@ namespace Azure.Deployments.Extensibility.AspNetCore.Behaviors;
 /// Tracks behavior registrations at three scopes: global, version-scoped, and resource-type-scoped.
 /// Populated at startup; read-only at dispatch time.
 /// </summary>
+[Obsolete("HandlerBehaviorRegistry is part of the legacy range-aware hosting path and will be removed in a future release. Use BicepExtensionRegistration and AddBicepExtensionGlobalHandlerBehavior instead. See SDK-Restructuring-Plan.md (PR 8).")]
 public sealed class HandlerBehaviorRegistry
 {
     private readonly Dictionary<(SemVersionRange, string), List<Func<IServiceProvider, object>>> behaviorsByResourceType = [];

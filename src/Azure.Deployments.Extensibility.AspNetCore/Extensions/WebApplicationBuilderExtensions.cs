@@ -9,6 +9,8 @@ namespace Azure.Deployments.Extensibility.AspNetCore.Extensions;
 /// <summary>
 /// Internal extension methods for configuring extensibility infrastructure on <see cref="WebApplicationBuilder"/>.
 /// </summary>
+// TODO: Legacy host helper retained for ExtensionApplication; delete with the legacy range-aware
+// graph (SDK-Restructuring-Plan.md, PR 8).
 internal static class WebApplicationBuilderExtensions
 {
     /// <summary>

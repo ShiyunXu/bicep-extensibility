@@ -1,61 +1,56 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-using Azure.Deployments.Extensibility.AspNetCore;
 using Azure.Deployments.Extensibility.AspNetCore.Behaviors;
+using Azure.Deployments.Extensibility.AspNetCore.Extensions;
 using MagicEightBallExtension;
 using MagicEightBallExtension.Behaviors;
 using MagicEightBallExtension.Data;
 using MagicEightBallExtension.Handlers;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http.Json;
-using V1 = MagicEightBallExtension.Handlers.V1;
-using V2 = MagicEightBallExtension.Handlers.V2;
+using Microsoft.Extensions.DependencyInjection;
 
-var app = ExtensionApplication.Create(args);
+var builder = WebApplication.CreateBuilder(args);
 
 // Register application services.
-app.ConfigureServices(services =>
-{
-    services.AddSingleton<FortuneStore>();
+builder.Services.AddSingleton<FortuneStore>();
 
-    // Demonstrate adding a custom serializer context to the JSON options.
-    services.Configure<JsonOptions>(options =>
-    {
-        options.SerializerOptions.TypeInfoResolverChain.Insert(0, FortuneModelSerializerContext.Default);
-    });
+// Demonstrate adding a custom serializer context to the JSON options.
+builder.Services.Configure<JsonOptions>(options =>
+{
+    options.SerializerOptions.TypeInfoResolverChain.Insert(0, FortuneModelSerializerContext.Default);
 });
 
-// Global behaviors — run for every handler invocation.
-app.AddGlobalHandlerBehavior<ResponseLoggingBehavior>();
-app.AddGlobalHandlerBehavior<NameValidationBehavior>();
-app.AddGlobalHandlerBehavior(_ => new PreviewRewriteBehavior(new FakeValueSubstitutionPreviewRewriter()));
+builder.Services.AddBicepExtensionServices();
 
-// v1 handlers
-app.AddExtensionVersion("1.*.*", version => version
-    // Version-scoped behavior — validates that the resource API version is 2024-01-01 or 2024-01-01-preview.
-    .AddHandlerBehavior(sp => new ApiVersionValidationBehavior("2024-01-01", "2024-01-01-preview"))
+// Global behaviors — run for every handler invocation.
+builder.Services.AddBicepExtensionGlobalHandlerBehavior<ResponseLoggingBehavior>();
+builder.Services.AddBicepExtensionGlobalHandlerBehavior<NameValidationBehavior>();
+builder.Services.AddBicepExtensionGlobalHandlerBehavior(_ => new PreviewRewriteBehavior(new FakeValueSubstitutionPreviewRewriter()));
+
+// Register the extension. A managed extension process hosts exactly one version, which is read
+// from the ExtensionName/ExtensionVersion MSBuild properties in the project file.
+builder.Services.AddBicepExtension(extension => extension
+    // Extension-scoped behavior — validates that the resource API version is 2025-01-01 or 2025-01-01-preview.
+    .AddHandlerBehavior(sp => new ApiVersionValidationBehavior("2025-01-01", "2025-01-01-preview"))
     // Generic (default) handler — not scoped to a resource type.
     .AddHandler<FortuneLongRunningOperationGetHandler>()
     // Resource-type-specific handlers for "Fortune".
     .ForResourceType("Fortune", type => type
-        .AddHandler<V1.FortunePreviewHandler>()
-        .AddHandler<V1.FortuneCreateOrUpdateHandler>()
-        .AddHandler<V1.FortuneGetHandler>()
-        .AddHandler<V1.FortuneDeleteHandler>()));
+        .AddHandler<FortunePreviewHandler>()
+        .AddHandler<FortuneCreateOrUpdateHandler>()
+        .AddHandler<FortuneGetHandler>()
+        .AddHandler<FortuneDeleteHandler>()));
 
-// v2 handlers
-app.AddExtensionVersion("2.*.*", version => version
-    .AddHandlerBehavior(sp => new ApiVersionValidationBehavior("2025-01-01", "2025-01-01-preview")) // 2025-01-01 or 2025-01-01-preview
-    .AddHandler<FortuneLongRunningOperationGetHandler>()
-    .ForResourceType("Fortune", type => type
-        .AddHandler<V2.FortunePreviewHandler>()
-        .AddHandler<V2.FortuneCreateOrUpdateHandler>()
-        .AddHandler<V2.FortuneGetHandler>()
-        .AddHandler<V2.FortuneDeleteHandler>()));
+var app = builder.Build();
 
-app.EnableDevelopmentScalarApiExplorer(explorer => explorer
-    .WithTitle("Magic Eight Ball Extension API")
-    .WithExtensionVersions("1.0.0", "2.0.0")
-    .ConfigureExamples(FortuneExamples.Configure));
+// Installs the shared middleware, maps the bare contract routes, and adds GET /ping.
+app.UseBicepExtension();
+
+// Development-time Scalar API explorer, pre-filled with examples for the hosted version.
+app.MapBicepExtensionApiExplorer(
+    configureExamples: FortuneExamples.Configure,
+    title: "Magic Eight Ball Extension API");
 
 await app.RunAsync();

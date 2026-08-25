@@ -1,20 +1,27 @@
-# SDKs
+# SDK Reference
 
-The Bicep Extensibility platform ships two NuGet packages. Together they provide everything needed to build, host, and validate a Bicep extension.
+> [!WARNING]
+> **This platform is a work in progress.** These packages are not yet published for extension authors, and their APIs may change without notice.
+
+The Bicep Extensibility platform ships the following NuGet packages.
+
+## For extension authors
 
 | Package | Description |
 |---------|-------------|
-| **Azure.Deployments.Extensibility.Core** | Transport-agnostic models, handler interfaces, discriminated unions (`OneOf`), structured errors, and a fluent validation framework. |
-| **Azure.Deployments.Extensibility.AspNetCore** | ASP.NET Core hosting layer — `ExtensionApplication` fluent API, version-based routing, typed handler base classes, and the behavior pipeline. |
+| **Azure.Deployments.Extensibility.Core** | Transport-agnostic models, handler interfaces, discriminated unions (`OneOf`), structured errors, and a fluent validation framework. Used by every extension. |
+| **Azure.Deployments.Extensibility.Hosting.Managed** | Public hosting SDK for managed (third-party) and local extensions. Fixed single-version hosting on the standard ASP.NET Core `WebApplication` host. |
 
-## Audience
+Both packages are covered step by step in the [learning path](../tutorials/getting-started.md).
 
-> [!NOTE]
-> The **AspNetCore** SDK is currently intended for **first-party (Microsoft-internal) extension authors**. A wrapper SDK for third-party and local extension development will be published separately.
+## Internal packages
 
-The **Core** package is used by both 1P and 3P extensions.
+These packages are not public extension surfaces:
 
-## Next steps
+- **Azure.Deployments.Extensibility.AspNetCore** - the shared base hosting layer that the Managed and FirstParty SDKs build on. Extension authors do not consume it directly.
+- **Azure.Deployments.Extensibility.Hosting.FirstParty** - the internal SDK for extensions that are closely integrated into the ARM deployment service (such as the MS Graph extension) and host their own extension service instead of running on the managed extension runtime. It adds multi-version and version-range support on the shared base. Documented internally; only teams adopting that hosting model should use it.
 
-- [Core SDK](core.md) — models, `OneOf`, validation
-- [AspNetCore SDK](aspnetcore.md) — hosting, routing, behaviors
+## Reference
+
+- [Core SDK](core.md) - models, `OneOf`, validation framework
+- [Managed SDK](managed.md) - hosting APIs, hosting model, error behavior

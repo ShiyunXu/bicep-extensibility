@@ -16,6 +16,8 @@ namespace Azure.Deployments.Extensibility.AspNetCore;
 /// Handlers registered directly on this builder are default (generic) handlers.
 /// Use <see cref="ForResourceType"/> to register handlers scoped to a named resource type.
 /// </summary>
+[Obsolete("ExtensionVersionBuilder is part of the legacy range-aware hosting path and will be removed in a future release. Use IBicepExtensionBuilder with Hosting.Managed or Hosting.FirstParty instead. See SDK-Restructuring-Plan.md (PR 8).")]
+#pragma warning disable CS0618 // Type or member is obsolete — legacy graph consumed by legacy types.
 public sealed class ExtensionVersionBuilder
 {
     private readonly IServiceCollection services;

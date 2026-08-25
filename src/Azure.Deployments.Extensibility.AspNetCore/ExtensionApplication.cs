@@ -29,6 +29,8 @@ namespace Azure.Deployments.Extensibility.AspNetCore;
 ///     .Run();
 /// ]]></code>
 /// </example>
+[Obsolete("ExtensionApplication is the legacy range-aware hosting path and will be removed in a future release. Migrate to Azure.Deployments.Extensibility.Hosting.Managed (managed extensions) or Hosting.FirstParty (first-party extensions). See SDK-Restructuring-Plan.md (PR 8).")]
+#pragma warning disable CS0618 // Type or member is obsolete — legacy graph consumed by legacy types.
 public class ExtensionApplication
 {
     private readonly HandlerRegistry handlerRegistry = new();
@@ -198,7 +200,7 @@ public class ExtensionApplication
     {
         if (this.apiExplorerBuilder is { } explorer)
         {
-            app.MapDevelopmentScalarApiExplorer(
+            app.MapBicepExtensionApiExplorer(
                 explorer.ExamplesConfigurator,
                 explorer.Title,
                 explorer.ExtensionVersions);

@@ -30,6 +30,8 @@ internal record HandlerResolution<THandler>(THandler Handler, SemVersionRange? M
 /// <see cref="UnknownExtensionVersionHandler"/> or <see cref="UnknownResourceTypeHandler"/>
 /// singleton so that pipeline behaviors (e.g., logging) still run for error cases.
 /// </remarks>
+[Obsolete("HandlerRegistry is part of the legacy range-aware hosting path and will be removed in a future release. Use BicepExtensionRegistration and IBicepExtensionResolver instead. See SDK-Restructuring-Plan.md (PR 8).")]
+#pragma warning disable CS0618 // Type or member is obsolete — legacy graph consumed by legacy types.
 public sealed class HandlerRegistry
 {
     private static readonly Type[] DetectableInterfaces =

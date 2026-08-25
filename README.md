@@ -4,7 +4,12 @@
 
 The repository contains source code for Bicep extensibility core package and first party providers owned by the Bicep team, including:
 - [Azure.Deployments.Extensibility.Core](src/Azure.Deployments.Extensibility.Core/)
-- [Azure.Deployments.Extensibility.Providers.Kubernetes](src/Azure.Deployments.Extensibility.Providers.Kubernetes/)
+- [Azure.Deployments.Extensibility.AspNetCore](src/Azure.Deployments.Extensibility.AspNetCore/)
+- [Azure.Deployments.Extensibility.Hosting.Managed](src/Azure.Deployments.Extensibility.Hosting.Managed/)
+- [Azure.Deployments.Extensibility.Providers.Kubernetes](src/legacy/Azure.Deployments.Extensibility.Providers.Kubernetes/)
+
+> [!WARNING]
+> **This platform is a work in progress.** The SDKs and the API contract are under active development and are **not yet ready for extension authors to consume**. Packages may not be published, and APIs may change without notice. Watch this repository for announcements.
 
 ## Contributing
 

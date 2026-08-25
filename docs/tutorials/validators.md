@@ -1,5 +1,7 @@
 # Validators
 
+*Learning path - step 5 of 5. Previous: [Behaviors](behaviors.md)*
+
 The Core SDK includes a fluent validation framework built around `ModelValidator<T>`. Use it to validate request models (e.g., `ResourceSpecification`) with composable, declarative rules.
 
 ## Defining a validator
@@ -181,5 +183,5 @@ When a single rule fails, the error is returned directly without wrapping.
 
 ## Next steps
 
-- [Typed Handlers](typed-handlers.md) — use strongly-typed models in your handlers.
-- [Behaviors](behaviors.md) — add cross-cutting concerns around your handlers.
+- [Typed Handlers](typed-handlers.md) - use strongly-typed models in your handlers.
+- [Behaviors](behaviors.md) - add cross-cutting concerns around your handlers.

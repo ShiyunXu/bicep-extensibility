@@ -10,6 +10,8 @@ namespace Azure.Deployments.Extensibility.AspNetCore.Extensions;
 /// <summary>
 /// Internal extension methods for configuring extensibility middleware and routing on <see cref="WebApplication"/>.
 /// </summary>
+// TODO: Legacy host helper retained for ExtensionApplication; delete with the legacy range-aware
+// graph (SDK-Restructuring-Plan.md, PR 8).
 internal static class WebApplicationExtensions
 {
     /// <summary>

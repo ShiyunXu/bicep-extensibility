@@ -14,10 +14,12 @@ apiRules:
   - exclude:
       hasAttribute:
         uid: System.ObsoleteAttribute
+        type: Attribute
       type: Member
   - exclude:
       hasAttribute:
         uid: System.Runtime.CompilerServices.InternalsVisibleToAttribute
+        type: Attribute
       type: Member
 
   # Legacy V1 provider types — superseded by V2 contract

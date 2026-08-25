@@ -1,9 +1,14 @@
 # Getting Started
 
-> [!NOTE]
-> These tutorials use the **AspNetCore SDK**, which is currently intended for **first-party (Microsoft-internal) extension authors**. A wrapper SDK for third-party and local extension development will be published separately.
+*Learning path - step 2 of 5. Previous: [How extensions work](../contract/index.md)*
 
-This guide walks you through building your first Bicep extension using the AspNetCore SDK.
+> [!WARNING]
+> **This platform is a work in progress.** The Managed SDK is not yet published for extension authors, and its APIs may change without notice.
+
+> [!NOTE]
+> These tutorials use the **Managed SDK** (`Azure.Deployments.Extensibility.Hosting.Managed`), the public hosting SDK for managed (third-party) and local extensions.
+
+This guide walks you through building your first Bicep extension using the Managed SDK.
 
 ## Prerequisites
 
@@ -14,7 +19,16 @@ This guide walks you through building your first Bicep extension using the AspNe
 ```bash
 dotnet new web -n MyExtension
 cd MyExtension
-dotnet add package Azure.Deployments.Extensibility.AspNetCore
+dotnet add package Azure.Deployments.Extensibility.Hosting.Managed
+```
+
+Then set the extension identity in `MyExtension.csproj`. A managed extension process hosts exactly one version, so the name and version live in the project file:
+
+```xml
+<PropertyGroup>
+  <ExtensionName>MyCompany.MyExtension</ExtensionName>
+  <ExtensionVersion>1.0.0</ExtensionVersion>
+</PropertyGroup>
 ```
 
 ## 2. Define a handler
@@ -54,25 +68,31 @@ public class MyResourceCreateOrUpdateHandler : IResourceCreateOrUpdateHandler
 Replace the contents of `Program.cs`:
 
 ```csharp
-using Azure.Deployments.Extensibility.AspNetCore;
+var builder = WebApplication.CreateBuilder(args);
 
-ExtensionApplication.Create(args)
-    .AddExtensionVersion("1.*.*", version => version
-        .ForResourceType("MyResource", type => type
-            .AddHandler<MyResourceCreateOrUpdateHandler>()
-            .AddHandler<MyResourceGetHandler>()
-            .AddHandler<MyResourceDeleteHandler>()
-            .AddHandler<MyResourcePreviewHandler>()))
-    .Run();
+builder.Services.AddBicepExtensionServices();
+builder.Services.AddBicepExtension(extension => extension
+    .ForResourceType("MyResource", type => type
+        .AddHandler<MyResourceCreateOrUpdateHandler>()
+        .AddHandler<MyResourceGetHandler>()
+        .AddHandler<MyResourceDeleteHandler>()
+        .AddHandler<MyResourcePreviewHandler>()));
+
+var app = builder.Build();
+
+app.UseBicepExtension();
+
+await app.RunAsync();
 ```
 
 Key concepts:
 
-- **`AddExtensionVersion`** — registers handlers for a semantic version range. The extension host routes requests to the matching version.
-- **`ForResourceType`** — scopes handlers to a specific resource type name.
-- **`AddHandler<T>`** — registers a handler. The SDK infers the operation (create, get, delete, preview, LRO) from the interface the handler implements.
+- **Extension identity** - `AddBicepExtension` reads the extension name and exact version from the `ExtensionName`/`ExtensionVersion` MSBuild properties. Requests for any other version are rejected; version ranges are not supported.
+- **`ForResourceType`** - scopes handlers to a specific resource type name.
+- **`AddHandler<T>`** - registers a handler. The SDK infers the operation (create, get, delete, preview, LRO) from the interface the handler implements.
+- **`UseBicepExtension`** - installs the shared middleware and maps the bare contract routes plus a fixed `GET /ping` health endpoint.
 
-Handlers registered directly on the version builder (outside `ForResourceType`) act as **generic handlers** that match any resource type without a type-specific handler. This is useful for resource-type-agnostic operations like LRO polling.
+Handlers registered directly on the extension builder (outside `ForResourceType`) act as **generic handlers** that match any resource type without a type-specific handler. This is useful for resource-type-agnostic operations like LRO polling.
 
 ## 4. Run and test
 
@@ -104,21 +124,21 @@ curl -X POST http://localhost:5000/1.0.0/resource/preview \
 Behaviors are pipeline decorators that run before and after handlers. Use them for cross-cutting concerns like validation, logging, or retry logic.
 
 ```csharp
-app.AddExtensionVersion("1.*.*", version => version
+builder.Services.AddBicepExtension(extension => extension
     .AddHandlerBehavior<MyValidationBehavior>()
     .ForResourceType("MyResource", type => type
         .AddHandler<MyResourceCreateOrUpdateHandler>()));
 ```
 
 Behaviors can be registered at three levels:
-- **Global** — `app.AddGlobalHandlerBehavior<T>()` runs for every handler across all versions.
-- **Version-scoped** — `version.AddHandlerBehavior<T>()` runs for handlers in that version range.
-- **Resource-type-scoped** — `type.AddHandlerBehavior<T>()` runs only for handlers of that resource type.
+- **Global** - `builder.Services.AddBicepExtensionGlobalHandlerBehavior<T>()` runs for every handler.
+- **Extension-scoped** - `extension.AddHandlerBehavior<T>()` runs for all handlers in the registration.
+- **Resource-type-scoped** - `type.AddHandlerBehavior<T>()` runs only for handlers of that resource type.
 
 ## Next Steps
 
-- [Typed Handlers](typed-handlers.md) — use strongly-typed models instead of raw `JsonObject`.
-- [Behaviors](behaviors.md) — add cross-cutting concerns like validation and logging.
-- [Validators](validators.md) — validate requests with a fluent DSL.
+- [Typed Handlers](typed-handlers.md) - use strongly-typed models instead of raw `JsonObject`.
+- [Behaviors](behaviors.md) - add cross-cutting concerns like validation and logging.
+- [Validators](validators.md) - validate requests with a fluent DSL.
 - Read the [API Contract](../contract/contract.md) for the complete protocol specification.
 - Explore the [Magic 8-Ball sample](https://github.com/Azure/bicep-extensibility/tree/main/sample/MagicEightBallExtension) for a full working example covering all 5 endpoints.

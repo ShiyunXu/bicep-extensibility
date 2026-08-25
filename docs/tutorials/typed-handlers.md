@@ -1,5 +1,7 @@
 # Typed Handlers
 
+*Learning path - step 3 of 5. Previous: [Getting started](getting-started.md)*
+
 This tutorial shows how to use the typed handler base classes to work with strongly-typed C# models instead of raw `JsonObject` in your handlers.
 
 ## Why typed handlers?
@@ -170,14 +172,21 @@ public class WidgetPreviewHandler
 ## 3. Register the handlers
 
 ```csharp
-ExtensionApplication.Create(args)
-    .AddExtensionVersion("1.*.*", version => version
-        .ForResourceType("Widget", type => type
-            .AddHandler<WidgetPreviewHandler>()
-            .AddHandler<WidgetCreateOrUpdateHandler>()
-            .AddHandler<WidgetGetHandler>()
-            .AddHandler<WidgetDeleteHandler>()))
-    .Run();
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddBicepExtensionServices();
+builder.Services.AddBicepExtension(extension => extension
+    .ForResourceType("Widget", type => type
+        .AddHandler<WidgetPreviewHandler>()
+        .AddHandler<WidgetCreateOrUpdateHandler>()
+        .AddHandler<WidgetGetHandler>()
+        .AddHandler<WidgetDeleteHandler>()));
+
+var app = builder.Build();
+
+app.UseBicepExtension();
+
+await app.RunAsync();
 ```
 
 ## Typed configuration
@@ -204,12 +213,12 @@ The base class exposes conversion methods for when you need to cross between typ
 
 | Method | Direction |
 |--------|-----------|
-| `ToResource(TypedResource)` | Typed → Untyped |
-| `ToTypedResource(Resource)` | Untyped → Typed |
-| `ToNullableResource(TypedResource?)` | Typed → Untyped (nullable) |
-| `ToResourceSpecification(TypedResourceSpecification)` | Typed → Untyped |
+| `ToResource(TypedResource)` | Typed to Untyped |
+| `ToTypedResource(Resource)` | Untyped to Typed |
+| `ToNullableResource(TypedResource?)` | Typed to Untyped (nullable) |
+| `ToResourceSpecification(TypedResourceSpecification)` | Typed to Untyped |
 
 ## Next steps
 
-- [Behaviors](behaviors.md) — add cross-cutting validation or logging around your handlers.
-- [Validators](validators.md) — validate request models with a fluent DSL.
+- [Behaviors](behaviors.md) - add cross-cutting validation or logging around your handlers.
+- [Validators](validators.md) - validate request models with a fluent DSL.

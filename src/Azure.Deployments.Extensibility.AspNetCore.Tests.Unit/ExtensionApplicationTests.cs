@@ -12,6 +12,8 @@ using Xunit;
 
 namespace Azure.Deployments.Extensibility.AspNetCore.Tests.Unit;
 
+// Tests the legacy range-aware hosting path, which is retained until PR 8 removes it.
+#pragma warning disable CS0618 // Type or member is obsolete
 public class ExtensionApplicationTests
 {
     [Fact]

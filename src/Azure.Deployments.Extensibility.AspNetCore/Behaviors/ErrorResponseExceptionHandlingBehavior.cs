@@ -17,6 +17,9 @@ namespace Azure.Deployments.Extensibility.AspNetCore.Behaviors;
 /// Registered by default in <see cref="ExtensionApplication"/>. Runs as the outermost
 /// decorator so that all exceptions are captured regardless of other decorators.
 /// </remarks>
+// TODO: Legacy-only pipeline behavior registered by ExtensionApplication; delete with the legacy
+// range-aware graph (SDK-Restructuring-Plan.md, PR 8). The new HandlerInvoker already translates
+// ErrorResponseException to an ErrorResponse result.
 internal sealed class ErrorResponseExceptionHandlingBehavior :
     IResourcePreviewBehavior,
     IResourceCreateOrUpdateBehavior,

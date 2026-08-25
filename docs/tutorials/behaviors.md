@@ -1,5 +1,7 @@
 # Behaviors
 
+*Learning path - step 4 of 5. Previous: [Typed handlers](typed-handlers.md)*
+
 Behaviors are pipeline decorators that wrap handler invocations. Use them for cross-cutting concerns like validation, logging, authorization, or error handling.
 
 ## How behaviors work
@@ -15,7 +17,7 @@ Request → [Behavior A] → [Behavior B] → [Handler] → Response
             circuit        circuit
 ```
 
-Behaviors execute in registration order: **global → version-scoped → resource-type-scoped**.
+Behaviors execute in registration order: **global, then extension-scoped, then resource-type-scoped**.
 
 ## Operation-specific interfaces
 
@@ -118,18 +120,18 @@ public sealed partial class ResponseLoggingBehavior :
 
 ### Global behaviors
 
-Run for **every handler** across all extension versions:
+Run for **every handler** invocation:
 
 ```csharp
-app.AddGlobalHandlerBehavior<ResponseLoggingBehavior>();
+builder.Services.AddBicepExtensionGlobalHandlerBehavior<ResponseLoggingBehavior>();
 ```
 
-### Version-scoped behaviors
+### Extension-scoped behaviors
 
-Run for handlers in a specific version range:
+Run for every handler in the extension registration:
 
 ```csharp
-app.AddExtensionVersion("1.*.*", version => version
+builder.Services.AddBicepExtension(extension => extension
     .AddHandlerBehavior(sp => new ApiVersionValidationBehavior("2024-01-01", "2024-01-01-preview"))
     ...);
 ```
@@ -164,16 +166,16 @@ Or use the generic overload when all dependencies are in DI:
 Given this registration:
 
 ```csharp
-app.AddGlobalHandlerBehavior<LoggingBehavior>();
+builder.Services.AddBicepExtensionGlobalHandlerBehavior<LoggingBehavior>();
 
-app.AddExtensionVersion("1.*.*", version => version
+builder.Services.AddBicepExtension(extension => extension
     .AddHandlerBehavior<ApiVersionBehavior>()
     .ForResourceType("Widget", type => type
         .AddHandlerBehavior<WidgetAuthBehavior>()
         .AddHandler<WidgetCreateOrUpdateHandler>()));
 ```
 
-A create-or-update request for version `1.0.0` and type `Widget` executes:
+A create-or-update request for type `Widget` executes:
 
 ```
 LoggingBehavior → ApiVersionBehavior → WidgetAuthBehavior → WidgetCreateOrUpdateHandler
@@ -181,5 +183,5 @@ LoggingBehavior → ApiVersionBehavior → WidgetAuthBehavior → WidgetCreateOr
 
 ## Next steps
 
-- [Typed Handlers](typed-handlers.md) — use strongly-typed models in your handlers.
-- [Validators](validators.md) — validate request models with a fluent DSL.
+- [Typed Handlers](typed-handlers.md) - use strongly-typed models in your handlers.
+- [Validators](validators.md) - validate request models with a fluent DSL.

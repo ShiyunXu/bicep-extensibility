@@ -20,31 +20,36 @@ namespace Azure.Deployments.Extensibility.AspNetCore.Extensions;
 /// <summary>
 /// Extension methods for adding the Scalar API explorer to an extensibility application.
 /// </summary>
-internal static class ScalarExtensions
+public static class ScalarExtensions
 {
     private const string OpenApiDocumentName = "v2";
     private const string DefaultServerUrl = "http://localhost:8080";
-    internal const string DefaultTitle = "Bicep Extensibility Provider API";
+
+    /// <summary>
+    /// The default document title used by the Scalar API explorer.
+    /// </summary>
+    public const string DefaultTitle = "Bicep Extensibility Provider API";
 
     /// <summary>
     /// Maps the Scalar API explorer UI and the OpenAPI specification endpoint.
     /// Only registers routes when the application is running in the Development environment.
     /// </summary>
+    /// <remarks>
+    /// When <paramref name="extensionVersions"/> is omitted, the versions advertised in the
+    /// explorer's version dropdown are resolved from the registered
+    /// <see cref="IBicepExtensionApiVersionProvider"/>, if any.
+    /// </remarks>
     /// <example>
     /// <code>
     /// var app = builder.Build();
-    /// app.UseDevelopmentApiExplorer(examples =>
-    /// {
-    ///     examples.ForCreateOrUpdate(
-    ///         request: new { type = "MyResource", properties = new { name = "example" } },
-    ///         response: new { type = "MyResource", identifiers = new { name = "example" }, properties = new { name = "example" } });
-    /// });
-    /// app.MapResourceActions();
-    /// app.MapLongRunningOperationActions();
+    /// app.MapBicepExtensionApiExplorer(examples => examples.ForCreateOrUpdate(
+    ///     request: new { type = "MyResource", properties = new { name = "example" } },
+    ///     response: new { type = "MyResource", identifiers = new { name = "example" }, properties = new { name = "example" } }));
+    /// app.MapBicepExtensionEndpoints();
     /// app.Run();
     /// </code>
     /// </example>
-    public static WebApplication MapDevelopmentScalarApiExplorer(
+    public static WebApplication MapBicepExtensionApiExplorer(
         this WebApplication app,
         Action<OpenApiExamplesBuilder>? configureExamples = null,
         string title = DefaultTitle,
@@ -54,6 +59,11 @@ internal static class ScalarExtensions
         {
             return app;
         }
+
+        extensionVersions ??= app.Services
+            .GetService<IBicepExtensionApiVersionProvider>()
+            ?.GetExtensionVersions()
+            .ToArray();
 
         var serializerOptions = app.Services.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
         var openApiJson = BuildOpenApiDocument(configureExamples, extensionVersions, title, serializerOptions);

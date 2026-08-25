@@ -1,8 +1,8 @@
 - name: Home
   href: index.md
+- name: Learn
+  href: tutorials/
 - name: Contract
   href: contract/
-- name: SDKs
+- name: SDK Reference
   href: sdks/
-- name: Tutorials
-  href: tutorials/
